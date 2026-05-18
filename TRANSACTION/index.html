@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IronClad Banking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #f7f5f0;
+  --surface:  #ffffff;
+  --card:     #ffffff;
+  --warm:     #f0ece4;
+  --border:   #e2ddd6;
+  --border2:  #d0cbc1;
+  --ink:      #1a1814;
+  --ink2:     #3d3a35;
+  --muted:    #7a756d;
+  --dim:      #aaa49c;
+  --amber:    #b45309;
+  --amber-l:  #fef3c7;
+  --amber-bg: #fffbeb;
+  --red:      #b91c1c;
+  --red-l:    #fee2e2;
+  --green:    #166534;
+  --green-l:  #dcfce7;
+  --blue:     #1e40af;
+  --blue-l:   #dbeafe;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Geist',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* shell */
+.shell{max-width:980px;margin:0 auto;padding:0 24px 80px;}
+
+/* topbar */
+.topbar{
+  padding:28px 0 36px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-icon{
+  width:46px;height:46px;border-radius:12px;
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.25rem;
+}
+.brand-name{
+  font-family:'Instrument Serif',serif;
+  font-size:1.45rem;color:var(--ink);line-height:1.15;
+}
+.brand-sub{font-size:0.7rem;color:var(--muted);letter-spacing:0.05em;margin-top:1px;}
+.top-pill{
+  background:var(--warm);border:1px solid var(--border);
+  color:var(--muted);font-size:0.72rem;font-weight:500;
+  padding:5px 14px;border-radius:100px;letter-spacing:0.04em;
+}
+
+/* section */
+.section{margin-bottom:56px;}
+.section-head{
+  display:flex;align-items:flex-start;gap:14px;
+  margin-bottom:20px;padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.q-num{
+  font-family:'Geist Mono',monospace;
+  font-size:0.68rem;font-weight:500;
+  color:var(--muted);
+  background:var(--warm);border:1px solid var(--border);
+  padding:3px 10px;border-radius:5px;white-space:nowrap;margin-top:4px;
+}
+.section-title{
+  font-family:'Instrument Serif',serif;
+  font-size:1.4rem;color:var(--ink);line-height:1.2;
+}
+.section-desc{font-size:0.8rem;color:var(--muted);margin-top:3px;line-height:1.6;}
+
+/* cards */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:22px;
+  margin-bottom:14px;
+}
+.two-col{display:flex;gap:20px;flex-wrap:wrap;}
+.col{flex:1;min-width:220px;}
+
+/* balance */
+.balance-bar{
+  background:var(--ink);
+  border-radius:10px;padding:20px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;margin-bottom:18px;
+}
+.bal-label{font-size:0.7rem;color:rgba(255,255,255,0.45);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px;}
+.bal-amount{font-family:'Instrument Serif',serif;font-size:2.1rem;color:#fff;line-height:1;}
+.bal-count{font-family:'Geist Mono',monospace;font-size:1.2rem;color:rgba(255,255,255,0.6);}
+
+/* labels & inputs */
+.lbl{
+  display:block;font-size:0.72rem;font-weight:500;
+  color:var(--muted);letter-spacing:0.04em;text-transform:uppercase;
+  margin-bottom:6px;
+}
+.field{margin-bottom:14px;}
+input[type=text],input[type=number],select,textarea{
+  background:var(--warm);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--ink);
+  padding:9px 13px;
+  font-family:'Geist',sans-serif;
+  font-size:0.85rem;
+  outline:none;
+  width:100%;
+  transition:border-color 0.18s,box-shadow 0.18s;
+}
+input:focus,select:focus{
+  border-color:var(--ink2);
+  box-shadow:0 0 0 3px rgba(26,24,20,0.07);
+  background:#fff;
+}
+select option{background:#fff;}
+
+/* buttons */
+.btn{
+  font-family:'Geist',sans-serif;
+  font-size:0.8rem;font-weight:600;
+  padding:9px 18px;border-radius:8px;
+  border:none;cursor:pointer;
+  transition:all 0.17s;
+  letter-spacing:0.01em;
+  display:inline-block;
+}
+.btn:hover{transform:translateY(-1px);}
+.btn:active{transform:scale(0.97);}
+.btn-dark{background:var(--ink);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
+.btn-dark:hover{background:var(--ink2);}
+.btn-ghost{background:var(--warm);color:var(--ink2);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);border-color:var(--border2);}
+.btn-amber{background:var(--amber-l);color:var(--amber);border:1px solid #fde68a;}
+.btn-red{background:var(--red-l);color:var(--red);border:1px solid #fecaca;}
+.btn-green{background:var(--green-l);color:var(--green);border:1px solid #bbf7d0;}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px;}
+
+/* log output */
+.log-box{
+  background:var(--ink);
+  border-radius:9px;
+  padding:14px 16px;
+  font-family:'Geist Mono',monospace;
+  font-size:0.76rem;
+  min-height:72px;max-height:200px;
+  overflow-y:auto;
+  line-height:1.85;
+  margin-top:14px;
+}
+.log-ok   {color:#6ee7b7;}
+.log-warn {color:#fcd34d;}
+.log-err  {color:#fca5a5;}
+.log-info {color:#93c5fd;}
+.log-dim  {color:#4b5563;}
+.log-empty{color:#374151;font-style:italic;}
+
+/* history items */
+.hist-list{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto;}
+.hist-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;border-radius:7px;font-size:0.78rem;
+  border:1px solid var(--border);background:var(--warm);
+}
+.hist-item.dep {border-left:3px solid var(--green);}
+.hist-item.wdr {border-left:3px solid var(--red);}
+.hist-item.fee {border-left:3px solid var(--amber);}
+.hist-time{font-family:'Geist Mono',monospace;font-size:0.67rem;color:var(--dim);}
+.hist-empty{font-size:0.78rem;color:var(--dim);text-align:center;padding:14px;font-family:'Geist Mono',monospace;}
+
+/* divider */
+hr.div{border:none;border-top:1px solid var(--border);margin:18px 0;}
+
+/* score chips */
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+.chip{
+  font-family:'Geist Mono',monospace;font-size:0.75rem;
+  padding:4px 11px;border-radius:5px;
+  background:var(--warm);border:1px solid var(--border);color:var(--ink2);
+}
+.chip.eli {background:var(--green-l);border-color:#bbf7d0;color:var(--green);}
+.chip.risky{background:var(--red-l);border-color:#fecaca;color:var(--red);}
+.chip.adj {background:var(--blue-l);border-color:#bfdbfe;color:var(--blue);}
+
+/* stat row */
+.stat-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.stat-box{
+  background:var(--warm);border:1px solid var(--border);
+  border-radius:9px;padding:12px 16px;flex:1;min-width:90px;
+}
+.stat-val{font-family:'Instrument Serif',serif;font-size:1.6rem;color:var(--ink);line-height:1;}
+.stat-lbl{font-size:0.67rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;}
+
+/* tx chips */
+.tx-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+.tx-chip{
+  font-family:'Geist Mono',monospace;font-size:0.75rem;
+  padding:5px 12px;border-radius:6px;
+  background:var(--warm);border:1px solid var(--border);color:var(--ink2);
+  transition:all 0.25s;
+}
+.tx-chip.fraud  {background:var(--red-l);border-color:#fecaca;color:var(--red);text-decoration:line-through;}
+.tx-chip.cleared{background:var(--green-l);border-color:#bbf7d0;color:var(--green);}
+
+/* customers */
+.cust-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.cust{
+  display:flex;align-items:center;gap:8px;
+  background:var(--warm);border:1px solid var(--border);
+  border-radius:7px;padding:6px 13px;font-size:0.8rem;
+}
+.av{
+  width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.67rem;font-weight:600;flex-shrink:0;
+}
+
+/* tellers */
+.tellers{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.teller{
+  flex:1;min-width:80px;text-align:center;
+  background:var(--warm);border:1px solid var(--border);
+  border-radius:9px;padding:14px 8px;
+}
+.teller-n{font-size:0.63rem;color:var(--dim);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;}
+.teller-s{font-size:0.78rem;font-weight:600;color:var(--red);}
+.teller.open{background:var(--green-l);border-color:#bbf7d0;}
+.teller.open .teller-s{color:var(--green);}
+
+/* password */
+.pw-checks{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.pw-check{display:flex;align-items:center;gap:10px;font-size:0.8rem;color:var(--muted);}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:background 0.2s;}
+.pw-check.pass .dot{background:var(--green);}
+.pw-check.pass{color:var(--ink);}
+.access-res{
+  display:none;margin-top:14px;
+  padding:11px 16px;border-radius:8px;
+  font-weight:600;font-size:0.85rem;
+}
+.access-res.ok {background:var(--green-l);color:var(--green);border:1px solid #bbf7d0;}
+.access-res.no {background:var(--red-l);  color:var(--red);  border:1px solid #fecaca;}
+
+/* report */
+.report-line{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 0;border-bottom:1px solid var(--border);font-size:0.78rem;
+}
+.r-year{font-family:'Geist Mono',monospace;color:var(--muted);min-width:44px;}
+.r-tag{
+  font-size:0.66rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
+  padding:2px 9px;border-radius:4px;
+}
+.rt-leap  {background:var(--blue-l);color:var(--blue);}
+.rt-decade{background:var(--amber-l);color:var(--amber);}
+.rt-five  {background:var(--green-l);color:var(--green);}
+
+/* welcome banner */
+.banner-box{
+  background:var(--ink);color:#f5f0e8;
+  font-family:'Instrument Serif',serif;
+  font-size:1rem;
+  border-radius:8px;padding:12px 18px;margin-bottom:14px;
+  letter-spacing:0.02em;
+}
+
+/* animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.fu{animation:fadeUp 0.28s ease forwards;}
+
+@media(max-width:580px){
+  .two-col{flex-direction:column;}
+  .tellers{gap:6px;}
+  .stat-val{font-size:1.3rem;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- header -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🏦</div>
+      <div>
+        <div class="brand-name">IronClad Banking System</div>
+        <div class="brand-sub">JavaScript Assignment · 5 Modules</div>
+      </div>
+    </div>
+    <div class="top-pill">Student Submission</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════ Q1 ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="q-num">Q1</div>
+      <div>
+        <div class="section-title">Smart ATM & Transaction History</div>
+        <div class="section-desc">Uses push, pop, unshift and shift to manage the transaction log. Pick a type, enter an amount, and process the transaction.</div>
+      </div>
+    </div>
+
+    <div class="balance-bar">
+      <div>
+        <div class="bal-label">Account Balance</div>
+        <div class="bal-amount" id="bal-disp">$1,000.00</div>
+      </div>
+      <div style="text-align:right">
+        <div class="bal-label">History entries</div>
+        <div class="bal-count" id="tx-cnt">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="two-col">
+        <div class="col">
+          <div class="field">
+            <label class="lbl">Transaction type</label>
+            <select id="atm-type" onchange="toggleAmount()">
+              <option value="Deposit">Deposit</option>
+              <option value="Withdrawal">Withdrawal</option>
+              <option value="Fee">Maintenance Fee ($10)</option>
+              <option value="Undo">Undo last transaction</option>
+            </select>
+          </div>
+          <div class="field" id="amt-field">
+            <label class="lbl">Amount ($)</label>
+            <input type="number" id="atm-amt" placeholder="e.g. 250" min="1"/>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-dark" onclick="runATM()">Run transaction</button>
+            <button class="btn btn-ghost" onclick="clearLog('atm-log')">Clear log</button>
+          </div>
+        </div>
+        <div class="col">
+          <label class="lbl" style="margin-bottom:8px;">Transaction history</label>
+          <div class="hist-list" id="hist-list">
+            <div class="hist-empty">No transactions yet.</div>
+          </div>
+        </div>
+      </div>
+      <div class="log-box" id="atm-log"><span class="log-empty">// output will appear here</span></div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════ Q2 ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="q-num">Q2</div>
+      <div>
+        <div class="section-title">Processing Loan Applications</div>
+        <div class="section-desc">Runs filter, map, reduce, some, every, find and findIndex on an array of credit scores. No for or while loops used.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label class="lbl">Credit scores (comma separated)</label>
+        <input type="text" id="loan-in" value="650, 800, 500, 720, 410, 900"/>
+      </div>
+      <div class="btn-row" style="margin-bottom:18px;">
+        <button class="btn btn-dark" onclick="runLoans()">Process applications</button>
+        <button class="btn btn-ghost" onclick="resetLoans()">Reset</button>
+      </div>
+
+      <div id="loan-out" style="display:none;">
+        <div class="stat-row" id="loan-stats"></div>
+        <hr class="div">
+        <div class="two-col">
+          <div class="col">
+            <label class="lbl" style="margin-bottom:7px;">Original scores</label>
+            <div class="chip-row" id="orig-chips"></div>
+            <label class="lbl" style="margin-bottom:7px;margin-top:10px;">Eligible only (&gt;700)</label>
+            <div class="chip-row" id="eli-chips"></div>
+          </div>
+          <div class="col">
+            <label class="lbl" style="margin-bottom:7px;">Adjusted (+20 each)</label>
+            <div class="chip-row" id="adj-chips"></div>
+          </div>
+        </div>
+        <div class="log-box" id="loan-log"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════ Q3 ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="q-num">Q3</div>
+      <div>
+        <div class="section-title">Fraud Detection & Ledger Auditing</div>
+        <div class="section-desc">Uses includes, indexOf, slice, splice and forEach to find and remove a flagged transaction ID.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="two-col">
+        <div class="col">
+          <div class="field">
+            <label class="lbl">Daily transaction IDs</label>
+            <input type="text" id="fr-txs" value="1042, 8922, 3301, 5510, 7719, 9920"/>
+          </div>
+          <div class="field">
+            <label class="lbl">Flagged fraud ID</label>
+            <input type="number" id="fr-id" value="5510"/>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-red" onclick="runFraud()">Scan for fraud</button>
+            <button class="btn btn-ghost" onclick="resetFraud()">Reset</button>
+          </div>
+        </div>
+        <div class="col">
+          <label class="lbl" style="margin-bottom:8px;">Transaction status</label>
+          <div class="tx-row" id="tx-chips">
+            <span style="font-size:0.76rem;color:var(--dim);font-family:'Geist Mono',monospace;">Run a scan to see results.</span>
+          </div>
+          <div id="audit-wrap" style="display:none;">
+            <label class="lbl" style="margin-bottom:7px;">Last 3 — audit slice</label>
+            <div class="tx-row" id="audit-chips"></div>
+          </div>
+        </div>
+      </div>
+      <div class="log-box" id="fraud-log"><span class="log-empty">// output will appear here</span></div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════ Q4 ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="q-num">Q4</div>
+      <div>
+        <div class="section-title">Bank Mergers & Data Cleanup</div>
+        <div class="section-desc">Uses concat, flat, sort, reverse, join and fill to merge customer databases and set up teller windows.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="two-col" style="margin-bottom:16px;">
+        <div class="col">
+          <div class="field">
+            <label class="lbl">Branch A customers</label>
+            <input type="text" id="br-a" value="Alice, Bob"/>
+          </div>
+        </div>
+        <div class="col">
+          <div class="field">
+            <label class="lbl">Branch B customers</label>
+            <input type="text" id="br-b" value="Charlie, Diana"/>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-dark" onclick="runMerger()" style="margin-bottom:18px;">Run merger</button>
+
+      <div id="merger-out" style="display:none;">
+        <label class="lbl" style="margin-bottom:8px;">All customers after concat</label>
+        <div class="cust-wrap" id="all-custs"></div>
+        <hr class="div">
+        <label class="lbl" style="margin-bottom:7px;">Welcome banner — join(" - ")</label>
+        <div class="banner-box" id="welcome-banner"></div>
+        <label class="lbl" style="margin-bottom:8px;">Teller windows — fill("Closed")</label>
+        <div class="tellers" id="tellers"></div>
+        <button class="btn btn-green" onclick="openTellers()" style="margin-bottom:16px;">Open all windows</button>
+        <div class="log-box" id="merger-log"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════ Q5 ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="q-num">Q5</div>
+      <div>
+        <div class="brand-sub">JavaScript Assignment · 5 Questions</div>
+        <div class="section-desc">Part A validates passwords in real time. Part B generates a yearly audit report with leap years and FizzBuzz anniversaries.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- Part A -->
+      <div style="margin-bottom:28px;">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--ink);margin-bottom:2px;">Part A — Password validator</div>
+        <div style="font-size:0.76rem;color:var(--muted);margin-bottom:14px;">Must be 8+ characters, must not contain "password", must have at least one vowel.</div>
+        <div class="field">
+          <label class="lbl">Enter a password</label>
+          <input type="text" id="pw-in" placeholder="Type here to check…" oninput="checkPW(this.value)"/>
+        </div>
+        <div class="pw-checks">
+          <div class="pw-check" id="ck-len"><div class="dot"></div>At least 8 characters long</div>
+          <div class="pw-check" id="ck-word"><div class="dot"></div>Does not contain the word "password"</div>
+          <div class="pw-check" id="ck-vowel"><div class="dot"></div>Contains at least one vowel</div>
+        </div>
+        <div class="access-res" id="access-res"></div>
+      </div>
+
+      <hr class="div">
+
+      <!-- Part B -->
+      <div>
+        <div style="font-size:0.78rem;font-weight:600;color:var(--ink);margin-bottom:2px;">Part B — Yearly report generator</div>
+        <div style="font-size:0.76rem;color:var(--muted);margin-bottom:14px;">Flags leap years as special audit years. Marks 5-year and decade anniversaries.</div>
+        <div class="two-col" style="margin-bottom:14px;">
+          <div class="col">
+            <div class="field">
+              <label class="lbl">Start year</label>
+              <input type="number" id="yr-start" value="2000"/>
+            </div>
+          </div>
+          <div class="col">
+            <div class="field">
+              <label class="lbl">End year</label>
+              <input type="number" id="yr-end" value="2030"/>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-dark" onclick="runReport()" style="margin-bottom:18px;">Generate report</button>
+        <div id="report-out" style="display:none;max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:4px 12px;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Q1 ──────────────────────────────────────────────────────
+let balance = 1000;
+let transactionHistory = [];
+
+function atmTransaction(type, amount) {
+  const out = [];
+  if (type === "Withdrawal") {
+    if (amount > 0 && amount <= balance) {
+      balance -= amount;
+      transactionHistory.push("Withdrawal: $" + amount);
+      out.push({t:"ok", m:"Withdrawal successful. New balance: $" + balance});
+    } else {
+      out.push({t:"err", m:"Withdrawal failed. Check the amount or your balance."});
+    }
+  } else if (type === "Deposit") {
+    if (amount > 0) {
+      balance += amount;
+      transactionHistory.push("Deposit: $" + amount);
+      out.push({t:"ok", m:"Deposit successful. New balance: $" + balance});
+    } else {
+      out.push({t:"err", m:"Deposit amount must be greater than zero."});
+    }
+  } else if (type === "Undo") {
+    if (transactionHistory.length === 0) {
+      out.push({t:"warn", m:"Nothing to undo."});
+    } else {
+      const last = transactionHistory.pop();
+      const amt  = parseFloat(last.split("$")[1]);
+      if (last.startsWith("Withdrawal")) balance += amt;
+      else if (last.startsWith("Deposit")) balance -= amt;
+      out.push({t:"warn", m:"Undone: " + last});
+      out.push({t:"ok",   m:"Balance restored to: $" + balance});
+    }
+  } else if (type === "Fee") {
+    balance -= 10;
+    transactionHistory.unshift("Maintenance Fee: $10");
+    out.push({t:"warn", m:"Maintenance fee deducted. New balance: $" + balance});
+    if (transactionHistory.length > 10) {
+      const gone = transactionHistory.shift();
+      out.push({t:"dim", m:"Oldest record removed: " + gone});
+    }
+  }
+  return out;
+}
+
+function runATM() {
+  const type = document.getElementById('atm-type').value;
+  const amt  = parseFloat(document.getElementById('atm-amt').value) || 0;
+  const logs = atmTransaction(type, amt);
+  writeLog('atm-log', logs);
+  refreshATM();
+}
+
+function refreshATM() {
+  document.getElementById('bal-disp').textContent =
+    '$' + balance.toLocaleString('en-US', {minimumFractionDigits:2});
+  document.getElementById('tx-cnt').textContent = transactionHistory.length;
+
+  const list = document.getElementById('hist-list');
+  if (!transactionHistory.length) {
+    list.innerHTML = '<div class="hist-empty">No transactions yet.</div>';
+    return;
+  }
+  list.innerHTML = transactionHistory.map(t => {
+    let cls = 'fee';
+    if (t.startsWith('Deposit'))    cls = 'dep';
+    if (t.startsWith('Withdrawal')) cls = 'wdr';
+    return `<div class="hist-item ${cls} fu">
+      <span>${t}</span>
+      <span class="hist-time">${new Date().toLocaleTimeString()}</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleAmount() {
+  const v = document.getElementById('atm-type').value;
+  document.getElementById('amt-field').style.display =
+    (v === 'Fee' || v === 'Undo') ? 'none' : 'block';
+}
+
+// ── Q2 ──────────────────────────────────────────────────────
+function processLoans(scores) {
+  const eligible       = scores.filter(s => s > 700);
+  const adjustedScores = scores.map(s => s + 20);
+  const totalRisk      = scores.reduce((sum, s) => sum + s, 0);
+  const hasPerfect     = scores.some(s => s === 900);
+  const allMinimum     = scores.every(s => s >= 400);
+  const riskyScore     = scores.find(s => s < 500);
+  const riskyIndex     = scores.findIndex(s => s < 500);
+  return {eligible, adjustedScores, totalRisk, hasPerfect, allMinimum, riskyScore, riskyIndex};
+}
+
+function runLoans() {
+  const raw    = document.getElementById('loan-in').value;
+  const scores = raw.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+  if (!scores.length) return;
+  const r = processLoans(scores);
+
+  document.getElementById('loan-out').style.display = 'block';
+
+  document.getElementById('loan-stats').innerHTML = [
+    {v: scores.length,    l:'Total applicants'},
+    {v: r.eligible.length,l:'Eligible (>700)'},
+    {v: r.totalRisk,      l:'Total risk score'},
+    {v: r.hasPerfect?'Yes':'No', l:'Has score 900'},
+    {v: r.allMinimum?'Yes':'No', l:'All meet min 400'},
+    {v: r.riskyScore ?? '—',    l:'First risky score'},
+    {v: r.riskyIndex < 0 ? '—' : r.riskyIndex, l:'Risky score index'},
+  ].map(c => `<div class="stat-box">
+    <div class="stat-val">${c.v}</div>
+    <div class="stat-lbl">${c.l}</div>
+  </div>`).join('');
+
+  document.getElementById('orig-chips').innerHTML =
+    scores.map(s => `<span class="chip ${s<500?'risky':''}">${s}</span>`).join('');
+  document.getElementById('eli-chips').innerHTML =
+    r.eligible.map(s => `<span class="chip eli">${s}</span>`).join('');
+  document.getElementById('adj-chips').innerHTML =
+    r.adjustedScores.map(s => `<span class="chip adj">${s}</span>`).join('');
+
+  writeLog('loan-log', [
+    {t:'info', m:'filter (>700): [' + r.eligible.join(', ') + ']'},
+    {t:'info', m:'map (+20): [' + r.adjustedScores.join(', ') + ']'},
+    {t:'ok',   m:'reduce (total): ' + r.totalRisk},
+    {t:(r.hasPerfect?'ok':'warn'), m:'some (score===900): ' + r.hasPerfect},
+    {t:(r.allMinimum?'ok':'err'),  m:'every (score>=400): ' + r.allMinimum},
+    {t:'warn', m:'find (<500): ' + (r.riskyScore ?? 'undefined')},
+    {t:'warn', m:'findIndex (<500): ' + (r.riskyIndex < 0 ? '-1 (not found)' : r.riskyIndex)},
+  ]);
+}
+
+function resetLoans() {
+  document.getElementById('loan-out').style.display = 'none';
+  document.getElementById('loan-in').value = '650, 800, 500, 720, 410, 900';
+}
+
+// ── Q3 ──────────────────────────────────────────────────────
+function runFraud() {
+  const raw  = document.getElementById('fr-txs').value;
+  let txs    = raw.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+  const fid  = parseInt(document.getElementById('fr-id').value);
+  const logs = [];
+
+  const found = txs.includes(fid);
+  logs.push({t:'info', m:'dailyTransactions.includes(' + fid + '): ' + found});
+
+  if (found) {
+    const pos      = txs.indexOf(fid);
+    const lastThree= txs.slice(-3);
+    logs.push({t:'warn', m:'indexOf(' + fid + '): ' + pos});
+    logs.push({t:'info', m:'slice(-3): [' + lastThree.join(', ') + ']'});
+
+    document.getElementById('audit-wrap').style.display = 'block';
+    document.getElementById('audit-chips').innerHTML =
+      lastThree.map(id => `<span class="tx-chip">${id}</span>`).join('');
+
+    txs.splice(pos, 1);
+    logs.push({t:'err', m:'splice removed fraud ID ' + fid});
+    txs.forEach(id => logs.push({t:'ok', m:'Transaction ' + id + ' cleared.'}));
+
+    // rebuild original for display
+    const orig = raw.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+    document.getElementById('tx-chips').innerHTML =
+      orig.map(id => `<span class="tx-chip ${id===fid?'fraud':'cleared'}">${id}${id===fid?' ⚠':' ✓'}</span>`).join('');
+  } else {
+    logs.push({t:'ok', m:'No fraud detected in daily transactions.'});
+    document.getElementById('tx-chips').innerHTML =
+      txs.map(id => `<span class="tx-chip cleared">${id} ✓</span>`).join('');
+    document.getElementById('audit-wrap').style.display = 'none';
+  }
+
+  writeLog('fraud-log', logs);
+}
+
+function resetFraud() {
+  document.getElementById('fr-txs').value = '1042, 8922, 3301, 5510, 7719, 9920';
+  document.getElementById('fr-id').value  = '5510';
+  document.getElementById('tx-chips').innerHTML =
+    '<span style="font-size:0.76rem;color:var(--dim);font-family:\'Geist Mono\',monospace;">Run a scan to see results.</span>';
+  document.getElementById('audit-wrap').style.display = 'none';
+  document.getElementById('fraud-log').innerHTML = '<span class="log-empty">// output will appear here</span>';
+}
+
+// ── Q4 ──────────────────────────────────────────────────────
+const avColors = ['#b45309','#1e40af','#166534','#b91c1c','#7c3aed','#0f766e','#be185d'];
+function mkAv(name, i) {
+  const c = avColors[i % avColors.length];
+  return `<div class="av" style="background:${c}18;color:${c};">${name[0]}</div>`;
+}
+
+function runMerger() {
+  const brA = document.getElementById('br-a').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const brB = document.getElementById('br-b').value.split(',').map(s=>s.trim()).filter(Boolean);
+
+  const allCustomers  = brA.concat(brB);
+  const messyData     = [["Eve","Frank"],["Grace"],["Hank","Ivy"]];
+  const cleanData     = messyData.flat();
+  const sortedData    = [...cleanData].sort();
+  const reversedData  = [...sortedData].reverse();
+  const welcomeBanner = allCustomers.join(" - ");
+  const tellerWindows = new Array(5).fill("Closed");
+
+  document.getElementById('merger-out').style.display = 'block';
+
+  document.getElementById('all-custs').innerHTML =
+    allCustomers.map((n,i) =>
+      `<div class="cust fu">${mkAv(n,i)}<span>${n}</span></div>`
+    ).join('');
+
+  document.getElementById('welcome-banner').textContent = welcomeBanner;
+
+  document.getElementById('tellers').innerHTML =
+    tellerWindows.map((_,i) =>
+      `<div class="teller" id="tw-${i}">
+        <div class="teller-n">Window ${i+1}</div>
+        <div class="teller-s">Closed</div>
+      </div>`
+    ).join('');
+
+  writeLog('merger-log', [
+    {t:'ok',   m:'concat → [' + allCustomers.join(', ') + ']'},
+    {t:'info', m:'flat() → [' + cleanData.join(', ') + ']'},
+    {t:'info', m:'sort() → [' + sortedData.join(', ') + ']'},
+    {t:'warn', m:'reverse() → [' + reversedData.join(', ') + ']'},
+    {t:'ok',   m:'join(" - ") → "' + welcomeBanner + '"'},
+    {t:'info', m:'fill("Closed") → [' + tellerWindows.join(', ') + ']'},
+  ]);
+}
+
+function openTellers() {
+  for (let i = 0; i < 5; i++) {
+    const el = document.getElementById('tw-' + i);
+    if (el) {
+      el.classList.add('open');
+      el.querySelector('.teller-s').textContent = 'Open';
+    }
+  }
+}
+
+// ── Q5A ─────────────────────────────────────────────────────
+function validateBankPassword(pw) {
+  if (pw.length < 8)                          return "Access Denied";
+  if (pw.toLowerCase().includes("password"))  return "Access Denied";
+  if (!/[aeiou]/i.test(pw))                   return "Access Denied";
+  return "Access Granted";
+}
+
+function checkPW(pw) {
+  const lenOk   = pw.length >= 8;
+  const wordOk  = !pw.toLowerCase().includes("password");
+  const vowelOk = /[aeiou]/i.test(pw);
+
+  setCheck('ck-len',   lenOk);
+  setCheck('ck-word',  wordOk);
+  setCheck('ck-vowel', vowelOk);
+
+  const res = document.getElementById('access-res');
+  if (!pw) { res.style.display = 'none'; return; }
+  const verdict = validateBankPassword(pw);
+  res.style.display = 'block';
+  res.className = 'access-res ' + (verdict === 'Access Granted' ? 'ok' : 'no');
+  res.textContent = verdict === 'Access Granted' ? '✓  Access Granted' : '✗  Access Denied';
+}
+
+function setCheck(id, pass) {
+  const el = document.getElementById(id);
+  if (pass) el.classList.add('pass'); else el.classList.remove('pass');
+}
+
+// ── Q5B ─────────────────────────────────────────────────────
+function generateYearlyReport(start, end) {
+  const rows = [];
+  for (let y = start; y <= end; y++) {
+    const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const tags = [];
+    if (leap)        tags.push({cls:'rt-leap',   txt:'Special audit year'});
+    if (y % 10 === 0) tags.push({cls:'rt-decade', txt:'Decade anniversary'});
+    else if (y % 5 === 0) tags.push({cls:'rt-five', txt:'5 year anniversary'});
+    rows.push({y, tags});
+  }
+  return rows;
+}
+
+function runReport() {
+  const s = parseInt(document.getElementById('yr-start').value);
+  const e = parseInt(document.getElementById('yr-end').value);
+  if (isNaN(s)||isNaN(e)||s>e) return;
+  const rows = generateYearlyReport(s, e);
+  const out  = document.getElementById('report-out');
+  out.style.display = 'block';
+  out.innerHTML = rows.map(r =>
+    `<div class="report-line">
+      <span class="r-year">${r.y}</span>
+      ${r.tags.map(t=>`<span class="r-tag ${t.cls}">${t.txt}</span>`).join('')}
+      ${!r.tags.length ? '<span style="font-size:0.72rem;color:var(--dim);">—</span>' : ''}
+    </div>`
+  ).join('');
+}
+
+// ── helpers ─────────────────────────────────────────────────
+function writeLog(id, lines) {
+  const box = document.getElementById(id);
+  box.innerHTML = '';
+  lines.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'log-' + l.t;
+    d.textContent = '> ' + l.m;
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function clearLog(id) {
+  document.getElementById(id).innerHTML = '<span class="log-empty">// output will appear here</span>';
+}
+</script>
+</body>
+</html>
